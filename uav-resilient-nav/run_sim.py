@@ -37,7 +37,7 @@ def metrics(res: dict, window: tuple) -> dict:
 
 
 def signal_counts(data) -> dict:
-    out = {"t": [], "L1 band": [], "L5/L2 band": [], "spoofed": [], "LEO": []}
+    out = {"t": [], "L1 band": [], "L5/L2 band": [], "spoofed": [], "LEO": [], "Iridium fix (0/1)": []}
     for ep in data.epochs:
         g = ep.gnss
         sp = g["spoofed"]
@@ -46,6 +46,7 @@ def signal_counts(data) -> dict:
         out["L5/L2 band"].append(int(((g["band"] != "L1") & ~sp).sum()))
         out["spoofed"].append(int(sp.sum()))
         out["LEO"].append(len(ep.leo["rr"]))
+        out["Iridium fix (0/1)"].append(int(ep.iridium.get("ok", False)))
     return out
 
 
@@ -67,12 +68,12 @@ def plot_scenario(data, results, mets, out_dir: Path):
     ax1.set_title(data.title)
     ax1.grid(True, which="both", alpha=0.3)
     ax1.legend(fontsize=8, loc="upper left")
-    for key in ("L1 band", "L5/L2 band", "spoofed", "LEO"):
+    for key in ("L1 band", "L5/L2 band", "spoofed", "LEO", "Iridium fix (0/1)"):
         ax2.plot(counts["t"], counts[key], lw=1.2, label=key)
     ax2.set_ylabel("signals tracked")
     ax2.set_xlabel("time [s]")
     ax2.grid(True, alpha=0.3)
-    ax2.legend(fontsize=8, ncol=4, loc="upper left")
+    ax2.legend(fontsize=8, ncol=5, loc="upper left")
     fig.tight_layout()
     fig.savefig(out_dir / f"{data.name}.png", dpi=110)
     plt.close(fig)

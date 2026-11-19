@@ -83,6 +83,29 @@ def test_leo_bounds_drift_under_wideband_jamming(scenarios):
     assert rms_c < 30.0
 
 
+def _rms_window(res, data):
+    return float(np.sqrt(np.mean(_err_h(res)[_window(res, data)] ** 2)))
+
+
+def test_iridium_survives_gnss_band_jammer(scenarios):
+    data = scenarios["wideband_jam"]
+    in_win = [ep.iridium["ok"] for ep in data.epochs if data.window[0] <= ep.t < data.window[1]]
+    assert all(in_win), "Iridium (1616-1626.5 MHz) is outside the GNSS jammer's bands"
+    rms_b = _rms_window(run_filter(CONFIGS["B"], data), data)
+    rms_f = _rms_window(run_filter(CONFIGS["F"], data), data)
+    assert rms_f < 0.25 * rms_b
+    assert rms_f < 15.0
+
+
+def test_jammer_covering_iridium_band(scenarios):
+    data = scenarios["wideband_jam_iridium"]
+    in_win = [ep.iridium["ok"] for ep in data.epochs if data.window[0] <= ep.t < data.window[1]]
+    assert 0.0 < np.mean(in_win) < 0.6, "Iridium should be lost near the jammer only"
+    rms_f = _rms_window(run_filter(CONFIGS["F"], data), data)
+    rms_h = _rms_window(run_filter(CONFIGS["H"], data), data)
+    assert rms_h < 0.5 * rms_f, "Ku-band Starlink + VO should carry the solution when L-band is jammed"
+
+
 def test_jam_and_spoof(scenarios):
     data = scenarios["jam_and_spoof"]
     res_b0 = run_filter(CONFIGS["B0"], data)

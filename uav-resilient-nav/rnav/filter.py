@@ -1,13 +1,15 @@
 """Tightly coupled error-state Kalman filter (ESKF) with integrity and anti-spoofing layers.
 
-Error state (21):
+Error state (27):
     0:3 dp, 3:6 dv, 6:9 dtheta (body), 9:12 accel bias, 12:15 gyro bias,
     15 clock bias [m], 16 clock drift [m/s], 17:20 inter-system biases GLO/GAL/BDS [m],
     20 LEO receiver frequency offset [m/s], 21 visual-odometry horizontal scale error [-],
-    22:24 visual-odometry horizontal velocity bias (first-order Gauss-Markov) [m/s]
+    22:24 visual-odometry horizontal velocity bias (first-order Gauss-Markov) [m/s],
+    24:27 Iridium PNT fix error (first-order Gauss-Markov, ENU) [m]
 
-Raw observables (pseudorange, range-rate, LEO Doppler, baro, VO velocity) are fused one by
-one, each behind a chi-square innovation gate. Before fusion, each GNSS signal group
+Raw observables (pseudorange, range-rate, LEO Doppler, baro, VO velocity) and Iridium PNT
+position fixes (loosely coupled: the commercial chip outputs fixes, not raw ranges) are fused
+one by one, each behind a chi-square innovation gate. Before fusion, each GNSS signal group
 (system x signal) is screened by:
     OSNMA   - Galileo navigation-message authentication flag
     AOA     - dual-antenna phase observable vs. expected satellite direction
@@ -22,9 +24,10 @@ from dataclasses import dataclass
 import numpy as np
 
 from .geo import GRAVITY_ENU, skew, so3_exp
-from .measurements import MP_SIGMA, SIGNAL_BY_KEY, URE_SIGMA, ScenarioData, pr_sigma_total, rr_sigma_total
+from .measurements import (IRIDIUM_MODELS, MP_SIGMA, SIGNAL_BY_KEY, URE_SIGMA, ScenarioData,
+                           pr_sigma_total, rr_sigma_total)
 
-N = 24
+N = 27
 ISB_IDX = {"GLO": 17, "GAL": 18, "BDS": 19}
 ALL_SYSTEMS = ("GPS", "GLO", "GAL", "BDS")
 
@@ -37,6 +40,7 @@ class FilterConfig:
     signals: tuple | None = None   # e.g. ("L1",) to restrict; None = every signal of the systems
     use_leo: str | None = None      # None | "diff" | "raw"
     use_vo: bool = False
+    use_iridium: str | None = None  # None | "nominal" | "pessimistic"
     use_baro: bool = True
     osnma: bool = True
     aoa: bool = True
@@ -49,7 +53,11 @@ class FilterConfig:
     # Residual range errors are correlated over minutes; treating them as white noise makes
     # the covariance (and any protection level derived from it) overconfident. Inflate.
     pr_corr_inflation: float = 2.5
-    leo_sigma_diff: float = 0.5    # noise + residual ephemeris/frequency error [m/s]
+    # Starlink Doppler errors are dominated by ephemeris error that is nearly constant over a
+    # pass; weighting them as white noise over-trusts them (adding Starlink to Iridium then
+    # made results worse). 1.5 m/s was chosen by sweep; per-satellite bias states are the
+    # principled fix.
+    leo_sigma_diff: float = 1.5
     leo_sigma_raw: float = 12.0
 
 
@@ -70,6 +78,7 @@ class ResilientNavFilter:
         self.ldf = 0.0
         self.vos = 0.0
         self.vob = np.zeros(2)
+        self.irb = np.zeros(3)
         p0 = np.zeros(N)
         p0[0:3] = 3.0 ** 2
         p0[3:6] = 0.3 ** 2
@@ -84,6 +93,9 @@ class ResilientNavFilter:
         p0[21] = 0.03 ** 2
         vo = data.vo_model
         p0[22:24] = vo["bias_sigma"] ** 2
+        self.iri = IRIDIUM_MODELS[cfg.use_iridium or "nominal"]
+        iri_sig = np.array([self.iri.sigma_h, self.iri.sigma_h, self.iri.sigma_v])
+        p0[24:27] = iri_sig ** 2
         self.P = np.diag(p0)
 
         dt = tr.dt
@@ -99,6 +111,8 @@ class ResilientNavFilter:
         q[21] = 1e-5 ** 2 * dt
         self.vo_phi = np.exp(-dt / vo["bias_tau"])
         q[22:24] = vo["bias_sigma"] ** 2 * (1.0 - self.vo_phi ** 2)
+        self.iri_phi = np.exp(-dt / self.iri.tau)
+        q[24:27] = iri_sig ** 2 * (1.0 - self.iri_phi ** 2)
         self.Qd = np.diag(q)
         self.vo_sigma = 1.2 * vo["white"]
 
@@ -122,6 +136,7 @@ class ResilientNavFilter:
         self.R = r @ so3_exp(w * dt)
         self.cb += self.cd * dt
         self.vob *= self.vo_phi
+        self.irb *= self.iri_phi
 
         phi = np.eye(N)
         phi[0:3, 3:6] = np.eye(3) * dt
@@ -131,6 +146,7 @@ class ResilientNavFilter:
         phi[6:9, 12:15] = -np.eye(3) * dt
         phi[15, 16] = dt
         phi[22, 22] = phi[23, 23] = self.vo_phi
+        phi[24, 24] = phi[25, 25] = phi[26, 26] = self.iri_phi
         self.P = phi @ self.P @ phi.T + self.Qd
 
         self._steps += 1
@@ -151,6 +167,7 @@ class ResilientNavFilter:
         self.ldf += dx[20]
         self.vos += dx[21]
         self.vob += dx[22:24]
+        self.irb += dx[24:27]
 
     def _update(self, h: np.ndarray, y: float, r: float, gate: bool = True) -> bool:
         ph = self.P @ h
@@ -233,6 +250,16 @@ class ResilientNavFilter:
                     h[22 + i] = 1.0
                 sigma = self.vo_sigma if i < 2 else np.hypot(self.vo_sigma, 0.1)
                 self._update(h, ep.vo[i] - scale * self.v[i] - bias, sigma ** 2)
+        if cfg.use_iridium and ep.iridium.get("ok"):
+            z = ep.iridium[cfg.use_iridium]
+            sigma = 1.2 * self.iri.white * ep.iridium["noise_scale"]
+            used = 0
+            for i in range(3):
+                h = np.zeros(N)
+                h[i] = 1.0
+                h[24 + i] = 1.0
+                used += self._update(h, z[i] - self.p[i] - self.irb[i], sigma ** 2)
+            stats["iridium_used"] = used
         if cfg.use_leo:
             leo = ep.leo if cfg.use_leo == "diff" else ep.leo_raw
             sig = cfg.leo_sigma_diff if cfg.use_leo == "diff" else cfg.leo_sigma_raw

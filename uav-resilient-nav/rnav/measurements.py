@@ -96,6 +96,28 @@ class Jammer:
     def active(self, t: float) -> bool:
         return self.t_on <= t < self.t_off
 
+    @property
+    def bandwidth_hz(self) -> float:
+        return sum(hi - lo for lo, hi in self.bands_mhz) * 1e6
+
+
+def jam_degradation_db(jammers, t: float, p: np.ndarray, freq_hz: float) -> float:
+    """C/N0 loss [dB] at receiver position p for a signal at freq_hz.
+
+    Noise-like (or fast-swept) jammer: its EIRP is spread evenly over all the bands it
+    covers, so it raises the noise floor by a density J0 = J / B_jam and
+    (C/N0)_eff = C / (N0 + J0). This holds for narrowband signals (Iridium) as well as
+    spread-spectrum GNSS whenever the jammer is at least as wide as the signal."""
+    j0 = 0.0
+    for jm in jammers:
+        if jm.active(t) and jm.covers(freq_hz):
+            dj = jm.pos - p
+            dist = np.linalg.norm(dj)
+            el_j = np.arcsin(dj[2] / dist)
+            j_dbw = jm.eirp_dbw - fspl_db(dist, freq_hz) + antenna_gain_db(el_j)
+            j0 += 10.0 ** (j_dbw / 10.0) / jm.bandwidth_hz
+    return float(10.0 * np.log10(1.0 + j0 / 10.0 ** (N0_DBW_HZ / 10.0)))
+
 
 @dataclass
 class Spoofer:
@@ -135,6 +157,29 @@ LEO_DIFFERENTIAL = LeoModel(ephemeris_sigma_m=20.0, sat_bias_sigma=0.02)
 LEO_RAW_TLE = LeoModel(ephemeris_sigma_m=1000.0, sat_bias_sigma=0.3)
 
 
+@dataclass(frozen=True)
+class IridiumModel:
+    """Iridium PNT receiver (e.g. the Iridium PNT ASIC) used as a black box that outputs
+    position fixes; loosely coupled. Fix error = slowly varying Gauss-Markov bias + white.
+    Vendor material quotes ~10 m (1 sigma, static) and 'within 30 m' stand-alone; dynamic
+    performance on a UAV is not published, so both are simulated."""
+    name: str
+    sigma_h: float          # per horizontal axis, GM bias [m]
+    sigma_v: float          # vertical GM bias [m]
+    tau: float = 300.0      # [s]
+    white: float = 3.0      # per axis [m] at nominal signal level
+
+
+IRIDIUM_MODELS = {
+    "nominal": IridiumModel("nominal", sigma_h=7.0, sigma_v=10.0),          # ~10 m horiz. 1-sigma
+    "pessimistic": IridiumModel("pessimistic", sigma_h=21.0, sigma_v=30.0),  # ~30 m
+}
+IRIDIUM_FREQ_HZ = 1621.25e6   # Iridium L-band downlink 1616-1626.5 MHz
+# Nominal C/N0 margin above the receiver's tracking threshold. Assumption: the signal is
+# marketed as ~30 dB stronger than GPS and designed to work indoors; GPS has ~20 dB margin.
+IRIDIUM_MARGIN_DB = 32.0
+
+
 @dataclass
 class Epoch:
     t: float
@@ -144,6 +189,7 @@ class Epoch:
     leo_raw: dict = field(default_factory=dict)
     baro: float = 0.0
     vo: np.ndarray = None
+    iridium: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -216,6 +262,8 @@ def generate(name: str, title: str, jammers=(), spoofers=(), window=(0.0, 0.0),
     # which together give the ~1 %-of-distance drift typical of VO without map matching.
     vo_bias = _GaussMarkov(rng, 3, [vo_bias_sigma, vo_bias_sigma, 0.1], vo_bias_tau)
     vo_scale = vo_scale_err
+    iri_bias = {k: _GaussMarkov(rng, 3, [m.sigma_h, m.sigma_h, m.sigma_v], m.tau)
+                for k, m in IRIDIUM_MODELS.items()}
 
     cb, cd, ldf = 1500.0, 0.3, 0.2
     epochs = []
@@ -225,6 +273,8 @@ def generate(name: str, title: str, jammers=(), spoofers=(), window=(0.0, 0.0),
         t = truth.t[k]
         p, v, r = truth.p[k], truth.v[k], truth.R[k]
         baseline = r[:, 0]  # fore-aft dual-antenna baseline (unit) in ENU
+        jam_loss = {f: jam_degradation_db(jammers, t, p, f)
+                    for f in {sg.freq_hz for sg in SIGNALS} | {IRIDIUM_FREQ_HZ}}
         rows = {key: [] for key in _empty_gnss()}
         for sys_name, const in gnss_const.items():
             spos, svel = const.enu_pos_vel(t)
@@ -253,17 +303,7 @@ def generate(name: str, title: str, jammers=(), spoofers=(), window=(0.0, 0.0),
                         auth, spoofed = False, True
                     else:
                         cn0 = 33.0 + 14.0 * np.sin(el[i]) + sig.cn0_offset + rng.normal(0, 0.7)
-                        cn0_lin_inv = 10.0 ** (-cn0 / 10.0)
-                        jam_term = 0.0
-                        for jm in jammers:
-                            if jm.active(t) and jm.covers(sig.freq_hz):
-                                dj = jm.pos - p
-                                dist = np.linalg.norm(dj)
-                                el_j = np.arcsin(dj[2] / dist)
-                                j_dbw = jm.eirp_dbw - fspl_db(dist, sig.freq_hz) + antenna_gain_db(el_j)
-                                c_dbw = cn0 + N0_DBW_HZ
-                                jam_term += 10.0 ** ((j_dbw - c_dbw) / 10.0) / sig.chip_rate
-                        cn0 = -10.0 * np.log10(cn0_lin_inv + jam_term)
+                        cn0 -= jam_loss[sig.freq_hz]
                         if cn0 < TRACK_THRESHOLD_DBHZ:
                             continue
                         pr = rng_[i] + cb + ISB_TRUE[sys_name] + ure[sys_name].x[i] \
@@ -296,7 +336,15 @@ def generate(name: str, title: str, jammers=(), spoofers=(), window=(0.0, 0.0),
         vo = v * np.array([1 + vo_scale, 1 + vo_scale, 1.0]) + vo_bias.x + rng.normal(0, vo_sigma, 3)
         vo_bias.step()
         vo_scale += rng.normal(0, vo_scale_rw)
-        epochs.append(Epoch(t=t, k_imu=k, gnss=gnss, leo=leo, leo_raw=leo_raw, baro=baro, vo=vo))
+
+        loss = jam_loss[IRIDIUM_FREQ_HZ]
+        iridium = {"ok": loss < IRIDIUM_MARGIN_DB, "noise_scale": float(10.0 ** (loss / 20.0))}
+        white = rng.normal(0, 1.0, 3)
+        for key, model in IRIDIUM_MODELS.items():
+            iridium[key] = p + iri_bias[key].x + white * model.white * iridium["noise_scale"]
+            iri_bias[key].step()
+        epochs.append(Epoch(t=t, k_imu=k, gnss=gnss, leo=leo, leo_raw=leo_raw, baro=baro, vo=vo,
+                            iridium=iridium))
 
         for proc in (*ure.values(), *mp.values(), *rrb.values()):
             proc.step()
