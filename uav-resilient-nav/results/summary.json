@@ -1,0 +1,391 @@
+{
+  "nominal": {
+    "title": "Nominal",
+    "A": {
+      "rms_h_win_median": 2.2365681803791495,
+      "max_h_win_median": 3.4186165811769107,
+      "rms_h_win_all_seeds": [
+        2.302974033757696,
+        2.2365681803791495,
+        1.2096133489140954,
+        1.361986335748301,
+        2.331385380460675
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {}
+    },
+    "B": {
+      "rms_h_win_median": 0.7427882908406949,
+      "max_h_win_median": 1.2676451684751187,
+      "rms_h_win_all_seeds": [
+        1.207230896991353,
+        0.6843353563018978,
+        0.592602606651133,
+        0.7427882908406949,
+        0.8530428260328762
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {}
+    },
+    "C": {
+      "rms_h_win_median": 0.7302303222913632,
+      "max_h_win_median": 1.2516860248520587,
+      "rms_h_win_all_seeds": [
+        1.199923269944204,
+        0.6780843378267898,
+        0.5994817712936688,
+        0.7302303222913632,
+        0.8384004050355568
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {}
+    },
+    "D": {
+      "rms_h_win_median": 0.7297034941945979,
+      "max_h_win_median": 1.248345138681481,
+      "rms_h_win_all_seeds": [
+        1.1983299739006807,
+        0.6781376136658949,
+        0.6001870731888432,
+        0.7297034941945979,
+        0.8370275453548105
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {}
+    }
+  },
+  "l1_jam": {
+    "title": "L1-band jammer (1 W EIRP), 150-400 s",
+    "A": {
+      "rms_h_win_median": 97.20463793612022,
+      "max_h_win_median": 240.04914079090676,
+      "rms_h_win_all_seeds": [
+        85.90989518607144,
+        72.27647577050861,
+        101.27564840245044,
+        97.20463793612022,
+        182.25967267823293
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "JAM": 150.0
+      }
+    },
+    "B": {
+      "rms_h_win_median": 0.5825218085111549,
+      "max_h_win_median": 0.902880476637302,
+      "rms_h_win_all_seeds": [
+        0.656206835326334,
+        0.5825218085111549,
+        0.49110988993964305,
+        0.9096170312552811,
+        0.5341157157222406
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "JAM": 150.0
+      }
+    },
+    "C": {
+      "rms_h_win_median": 0.5715199849661913,
+      "max_h_win_median": 0.8904372648561568,
+      "rms_h_win_all_seeds": [
+        0.6382656375867449,
+        0.5715199849661913,
+        0.4831403235686988,
+        0.8978004767445885,
+        0.5237484661736548
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "JAM": 150.0
+      }
+    },
+    "D": {
+      "rms_h_win_median": 0.5766972958110032,
+      "max_h_win_median": 0.8970377003542833,
+      "rms_h_win_all_seeds": [
+        0.6393255548285146,
+        0.5766972958110032,
+        0.4837460711277613,
+        0.8973664119408041,
+        0.5264727150643823
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "JAM": 150.0
+      }
+    }
+  },
+  "wideband_jam": {
+    "title": "Wideband GNSS jammer (20 W EIRP), 150-400 s",
+    "A": {
+      "rms_h_win_median": 80.96647470468164,
+      "max_h_win_median": 164.14438749101487,
+      "rms_h_win_all_seeds": [
+        105.57525465390721,
+        80.96647470468164,
+        57.136542852587475,
+        275.1695911828693,
+        72.52570159503594
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "JAM": 150.0
+      }
+    },
+    "B": {
+      "rms_h_win_median": 51.818985257790935,
+      "max_h_win_median": 130.45514001417314,
+      "rms_h_win_all_seeds": [
+        137.64429662196756,
+        47.77830953018921,
+        51.818985257790935,
+        318.08876498527576,
+        32.915902613116636
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "JAM": 150.0
+      }
+    },
+    "E": {
+      "rms_h_win_median": 26.208951421208997,
+      "max_h_win_median": 43.3261932162106,
+      "rms_h_win_all_seeds": [
+        13.504419591007695,
+        26.208951421208997,
+        15.637382724775696,
+        47.84109508938384,
+        29.062661435874098
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "JAM": 150.0
+      }
+    },
+    "C": {
+      "rms_h_win_median": 9.415305730994662,
+      "max_h_win_median": 15.752548322231915,
+      "rms_h_win_all_seeds": [
+        11.538299735137953,
+        9.415305730994662,
+        6.334458904714908,
+        16.040144564797416,
+        5.9665684416019165
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "JAM": 150.0
+      }
+    },
+    "C_raw": {
+      "rms_h_win_median": 257.97299275722276,
+      "max_h_win_median": 442.24521280559054,
+      "rms_h_win_all_seeds": [
+        203.75847699303208,
+        300.4783962384423,
+        184.78452304586915,
+        257.97299275722276,
+        291.8570952752375
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "JAM": 150.0
+      }
+    },
+    "D": {
+      "rms_h_win_median": 8.919897742275179,
+      "max_h_win_median": 15.344754493896382,
+      "rms_h_win_all_seeds": [
+        10.849310794484346,
+        8.919897742275179,
+        5.98471388199917,
+        15.258800356324432,
+        5.54508966253128
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "JAM": 150.0
+      }
+    }
+  },
+  "spoof": {
+    "title": "GPS L1 + Galileo E1 pull-off spoofer from 200 s",
+    "A": {
+      "rms_h_win_median": 615.1181757775664,
+      "max_h_win_median": 1107.006767755911,
+      "rms_h_win_all_seeds": [
+        615.1181757775664,
+        615.0017273718014,
+        615.105882792392,
+        615.1451227346076,
+        615.13582889646
+      ],
+      "spoofed_meas_used_median": 4000,
+      "first_alarms_seed0": {}
+    },
+    "B0": {
+      "rms_h_win_median": 1.0254422709810236,
+      "max_h_win_median": 2.3323222906091416,
+      "rms_h_win_all_seeds": [
+        1.3753314570002229,
+        0.9387324565774964,
+        0.8379366311914784,
+        1.3995667091075108,
+        1.0254422709810236
+      ],
+      "spoofed_meas_used_median": 678,
+      "first_alarms_seed0": {
+        "RAIM": 234.0
+      }
+    },
+    "B": {
+      "rms_h_win_median": 0.6931406324763365,
+      "max_h_win_median": 1.0619341646818696,
+      "rms_h_win_all_seeds": [
+        1.0425501587333619,
+        0.6931406324763365,
+        0.4417465692381907,
+        0.8023537260526623,
+        0.5601025893755431
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "OSNMA": 200.0,
+        "AOA": 200.0
+      }
+    },
+    "C": {
+      "rms_h_win_median": 0.6835053355032177,
+      "max_h_win_median": 1.05229193872299,
+      "rms_h_win_all_seeds": [
+        1.0258418746887044,
+        0.6835053355032177,
+        0.46848663193972906,
+        0.8044328844415976,
+        0.5620419967527072
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "OSNMA": 200.0,
+        "AOA": 200.0
+      }
+    },
+    "D": {
+      "rms_h_win_median": 0.6816645662681085,
+      "max_h_win_median": 1.0489055311059257,
+      "rms_h_win_all_seeds": [
+        1.0248611476502367,
+        0.6816645662681085,
+        0.4673974492879937,
+        0.8056166230848951,
+        0.5622380185443597
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "OSNMA": 200.0,
+        "AOA": 200.0
+      }
+    }
+  },
+  "jam_and_spoof": {
+    "title": "Jam L5/L2/G1 from 180 s + spoof all 1575.42 MHz signals from 200 s",
+    "A": {
+      "rms_h_win_median": 600.1776390132046,
+      "max_h_win_median": 1106.9086383005265,
+      "rms_h_win_all_seeds": [
+        600.1177687881714,
+        600.2011007099566,
+        600.2802384716988,
+        600.1776390132046,
+        600.1337329254537
+      ],
+      "spoofed_meas_used_median": 4000,
+      "first_alarms_seed0": {}
+    },
+    "B0": {
+      "rms_h_win_median": 600.3156151412461,
+      "max_h_win_median": 1107.087033421555,
+      "rms_h_win_all_seeds": [
+        600.1728607046368,
+        600.3156151412461,
+        600.3733839521199,
+        600.3431058927947,
+        600.2246206641269
+      ],
+      "spoofed_meas_used_median": 11200,
+      "first_alarms_seed0": {
+        "JAM": 180.0
+      }
+    },
+    "B": {
+      "rms_h_win_median": 308.5838144643651,
+      "max_h_win_median": 800.1591947874169,
+      "rms_h_win_all_seeds": [
+        126.37709840618515,
+        475.05595256954996,
+        129.4312475287856,
+        333.01849130583076,
+        308.5838144643651
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "JAM": 180.0,
+        "AOA": 200.0,
+        "OSNMA": 200.0
+      }
+    },
+    "E": {
+      "rms_h_win_median": 38.990910731375976,
+      "max_h_win_median": 57.56920419335012,
+      "rms_h_win_all_seeds": [
+        62.08467152661559,
+        38.990910731375976,
+        58.425431034679896,
+        25.76619038695536,
+        26.901189617186688
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "JAM": 180.0,
+        "AOA": 200.0,
+        "OSNMA": 200.0
+      }
+    },
+    "C": {
+      "rms_h_win_median": 11.157428051354751,
+      "max_h_win_median": 18.8951226126622,
+      "rms_h_win_all_seeds": [
+        6.625932424220211,
+        11.157428051354751,
+        8.428423554335254,
+        13.222571093079138,
+        14.084372233505922
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "JAM": 180.0,
+        "AOA": 200.0,
+        "OSNMA": 200.0
+      }
+    },
+    "D": {
+      "rms_h_win_median": 11.108602863723569,
+      "max_h_win_median": 19.209230356621045,
+      "rms_h_win_all_seeds": [
+        6.730485074801492,
+        11.108602863723569,
+        7.22198731808875,
+        12.920390677562798,
+        14.01629578910293
+      ],
+      "spoofed_meas_used_median": 0,
+      "first_alarms_seed0": {
+        "JAM": 180.0,
+        "AOA": 200.0,
+        "OSNMA": 200.0
+      }
+    }
+  }
+}
