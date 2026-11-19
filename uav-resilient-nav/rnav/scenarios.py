@@ -8,19 +8,19 @@ from .measurements import Jammer, Spoofer, generate
 from .trajectory import make_truth
 
 CONFIGS = {
-    "A": FilterConfig("A", "A: GPS L1 only + IMU (typical drone)", systems=("GPS",), signals=("L1",),
+    "A": FilterConfig("A", "A：仅 GPS L1 + IMU（典型无人机）", systems=("GPS",), signals=("L1",),
                       osnma=False, aoa=False, cn0_check=False),
-    "B0": FilterConfig("B0", "B0: multi-GNSS multi-band, no spoof detectors", osnma=False,
+    "B0": FilterConfig("B0", "B0：多系统多频，无欺骗检测", osnma=False,
                        aoa=False, cn0_check=False),
-    "B": FilterConfig("B", "B: multi-GNSS multi-band + integrity"),
-    "E": FilterConfig("E", "E: B + visual odometry", use_vo=True),
-    "F": FilterConfig("F", "F: B + Iridium PNT (10 m)", use_iridium="nominal"),
-    "F30": FilterConfig("F30", "F30: B + Iridium PNT (30 m, pessimistic)", use_iridium="pessimistic"),
-    "G": FilterConfig("G", "G: B + Iridium + VO (small multirotor)", use_iridium="nominal", use_vo=True),
-    "C": FilterConfig("C", "C: B + Starlink Doppler", use_leo="diff"),
-    "C_raw": FilterConfig("C_raw", "C_raw: B + Starlink Doppler, raw TLE ephemeris", use_leo="raw"),
-    "D": FilterConfig("D", "D: C + visual odometry", use_leo="diff", use_vo=True),
-    "H": FilterConfig("H", "H: B + Iridium + Starlink + VO (full stack)", use_iridium="nominal",
+    "B": FilterConfig("B", "B：多系统多频 + 完整性检测"),
+    "E": FilterConfig("E", "E：B + 视觉里程计", use_vo=True),
+    "F": FilterConfig("F", "F：B + Iridium（10 m 档）", use_iridium="nominal"),
+    "F30": FilterConfig("F30", "F30：B + Iridium（30 m 悲观档）", use_iridium="pessimistic"),
+    "G": FilterConfig("G", "G：B + Iridium + 视觉（小型多旋翼）", use_iridium="nominal", use_vo=True),
+    "C": FilterConfig("C", "C：B + Starlink 多普勒", use_leo="diff"),
+    "C_raw": FilterConfig("C_raw", "C_raw：B + Starlink 多普勒（原始 TLE 星历）", use_leo="raw"),
+    "D": FilterConfig("D", "D：C + 视觉里程计", use_leo="diff", use_vo=True),
+    "H": FilterConfig("H", "H：B + Iridium + Starlink + 视觉（全栈）", use_iridium="nominal",
                       use_leo="diff", use_vo=True),
 }
 
@@ -47,24 +47,24 @@ def build_scenarios(duration: float = 600.0, seed: int = 7, only=None) -> dict:
     pull = np.array([np.cos(np.radians(30)), np.sin(np.radians(30)), 0.0])
 
     specs = {
-        "nominal": dict(title="Nominal", window=(0.0, duration)),
+        "nominal": dict(title="无干扰", window=(0.0, duration)),
         "l1_jam": dict(
-            title="L1-band jammer (10 W EIRP, 20 MHz), 150-400 s",
+            title="L1 频段干扰器（10 W，20 MHz），150–400 秒",
             jammers=[Jammer(centre, 10.0, L1_BAND, 150.0, 400.0)], window=(150.0, 400.0)),
         "wideband_jam": dict(
-            title="All-GNSS-band jammer (100 W EIRP), 150-400 s",
+            title="全 GNSS 频段干扰器（100 W），150–400 秒",
             jammers=[Jammer(centre, 20.0, ALL_GNSS, 150.0, 400.0)], window=(150.0, 400.0)),
         "spoof": dict(
-            title="GPS L1 + Galileo E1 pull-off spoofer from 200 s",
+            title="GPS L1 + Galileo E1 拉偏式欺骗，200 秒起",
             spoofers=[Spoofer(spoofer_pos, [("GPS", "L1"), ("GAL", "E1")], 200.0, pull)],
             window=(200.0, duration)),
         "jam_and_spoof": dict(
-            title="Jam L5/L2/G1 (100 W) from 180 s + spoof all 1575.42 MHz signals from 200 s",
+            title="180 秒起压制 L5/L2/G1（100 W）+ 200 秒起欺骗 1575.42 MHz 全部信号",
             jammers=[Jammer(centre, 20.0, ALL_BUT_1575, 180.0, 1e9)],
             spoofers=[Spoofer(spoofer_pos, [("GPS", "L1"), ("GAL", "E1"), ("BDS", "B1C")], 200.0, pull)],
             window=(180.0, duration)),
         "wideband_jam_iridium": dict(
-            title="All-GNSS + Iridium band jammer (100 W EIRP), 150-400 s",
+            title="全 GNSS + Iridium 频段干扰器（100 W），150–400 秒",
             jammers=[Jammer(centre, 20.0, ALL_GNSS_AND_IRIDIUM, 150.0, 400.0)], window=(150.0, 400.0)),
     }
     out = {}

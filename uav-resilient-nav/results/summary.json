@@ -1,6 +1,6 @@
 {
   "nominal": {
-    "title": "Nominal",
+    "title": "无干扰",
     "A": {
       "rms_h_win_median": 1.6231250543100222,
       "max_h_win_median": 2.683680317461631,
@@ -68,7 +68,7 @@
     }
   },
   "l1_jam": {
-    "title": "L1-band jammer (10 W EIRP, 20 MHz), 150-400 s",
+    "title": "L1 频段干扰器（10 W，20 MHz），150–400 秒",
     "A": {
       "rms_h_win_median": 90.86821063817189,
       "max_h_win_median": 235.05762087331829,
@@ -131,7 +131,7 @@
     }
   },
   "wideband_jam": {
-    "title": "All-GNSS-band jammer (100 W EIRP), 150-400 s",
+    "title": "全 GNSS 频段干扰器（100 W），150–400 秒",
     "A": {
       "rms_h_win_median": 72.57280958836297,
       "max_h_win_median": 152.84196818317568,
@@ -284,7 +284,7 @@
     }
   },
   "spoof": {
-    "title": "GPS L1 + Galileo E1 pull-off spoofer from 200 s",
+    "title": "GPS L1 + Galileo E1 拉偏式欺骗，200 秒起",
     "A": {
       "rms_h_win_median": 615.1350010800478,
       "max_h_win_median": 1106.951859124378,
@@ -363,7 +363,7 @@
     }
   },
   "jam_and_spoof": {
-    "title": "Jam L5/L2/G1 (100 W) from 180 s + spoof all 1575.42 MHz signals from 200 s",
+    "title": "180 秒起压制 L5/L2/G1（100 W）+ 200 秒起欺骗 1575.42 MHz 全部信号",
     "A": {
       "rms_h_win_median": 600.3319979046443,
       "max_h_win_median": 1107.1618932304893,
@@ -513,7 +513,7 @@
     }
   },
   "wideband_jam_iridium": {
-    "title": "All-GNSS + Iridium band jammer (100 W EIRP), 150-400 s",
+    "title": "全 GNSS + Iridium 频段干扰器（100 W），150–400 秒",
     "B": {
       "rms_h_win_median": 165.25092113843866,
       "max_h_win_median": 369.99373834769693,

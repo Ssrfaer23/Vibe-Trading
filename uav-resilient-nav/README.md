@@ -100,49 +100,49 @@ tests/              8 个测试（几何、零误差 IMU 回放、精度与不�
 
 ## 三、结果
 
-Horizontal error during the event window (median over 5 seeds).
+事件窗口内的水平误差（5 个随机种子的中位数）。
 
-| Scenario | Config | RMS [m] | Max [m] | Spoofed meas. accepted | First alarms [s] |
+| 场景 | 配置 | RMS [m] | 最大 [m] | 被接受的欺骗观测 | 首次告警 [s] |
 |---|---|---:|---:|---:|---|
-| nominal | A: GPS L1 only + IMU (typical drone) | 1.6 | 2.7 | 0 | - |
-| nominal | B: multi-GNSS multi-band + integrity | 0.7 | 1.1 | 0 | - |
-| nominal | F: B + Iridium PNT (10 m) | 0.7 | 1.1 | 0 | - |
-| nominal | C: B + Starlink Doppler | 0.7 | 1.1 | 0 | - |
-| nominal | H: B + Iridium + Starlink + VO (full stack) | 0.7 | 1.1 | 0 | - |
-| l1_jam | A: GPS L1 only + IMU (typical drone) | 90.9 | 235.1 | 0 | JAM@150 |
-| l1_jam | B: multi-GNSS multi-band + integrity | 0.7 | 1.1 | 0 | JAM@150 |
-| l1_jam | F: B + Iridium PNT (10 m) | 0.7 | 1.1 | 0 | JAM@150 |
-| l1_jam | C: B + Starlink Doppler | 0.7 | 1.1 | 0 | JAM@150 |
-| wideband_jam | A: GPS L1 only + IMU (typical drone) | 72.6 | 152.8 | 0 | JAM@150 |
-| wideband_jam | B: multi-GNSS multi-band + integrity | 67.7 | 186.7 | 0 | JAM@150 |
-| wideband_jam | E: B + visual odometry | 24.9 | 41.1 | 0 | JAM@150 |
-| wideband_jam | F: B + Iridium PNT (10 m) | 6.6 | 12.5 | 0 | JAM@150 |
-| wideband_jam | F30: B + Iridium PNT (30 m, pessimistic) | 14.1 | 28.8 | 0 | JAM@150 |
-| wideband_jam | G: B + Iridium + VO (small multirotor) | 5.6 | 11.2 | 0 | JAM@150 |
-| wideband_jam | C: B + Starlink Doppler | 8.5 | 15.3 | 0 | JAM@150 |
-| wideband_jam | C_raw: B + Starlink Doppler, raw TLE ephemeris | 236.9 | 440.3 | 0 | JAM@150 |
-| wideband_jam | D: C + visual odometry | 7.2 | 13.2 | 0 | JAM@150 |
-| wideband_jam | H: B + Iridium + Starlink + VO (full stack) | 5.1 | 10.2 | 0 | JAM@150 |
-| spoof | A: GPS L1 only + IMU (typical drone) | 615.1 | 1107.0 | 4000 | - |
-| spoof | B0: multi-GNSS multi-band, no spoof detectors | 1.2 | 2.6 | 688 | RAIM@233 |
-| spoof | B: multi-GNSS multi-band + integrity | 0.7 | 1.3 | 0 | OSNMA@200, AOA@200 |
-| spoof | F: B + Iridium PNT (10 m) | 0.7 | 1.3 | 0 | OSNMA@200, AOA@200 |
-| spoof | H: B + Iridium + Starlink + VO (full stack) | 0.7 | 1.3 | 0 | OSNMA@200, AOA@200 |
-| jam_and_spoof | A: GPS L1 only + IMU (typical drone) | 600.3 | 1107.2 | 4000 | - |
-| jam_and_spoof | B0: multi-GNSS multi-band, no spoof detectors | 600.4 | 1107.1 | 11200 | JAM@180 |
-| jam_and_spoof | B: multi-GNSS multi-band + integrity | 261.6 | 665.1 | 0 | JAM@180, AOA@200, OSNMA@200 |
-| jam_and_spoof | E: B + visual odometry | 32.4 | 65.8 | 0 | JAM@180, AOA@200, OSNMA@200 |
-| jam_and_spoof | F: B + Iridium PNT (10 m) | 7.1 | 16.6 | 0 | JAM@180, AOA@200, OSNMA@200 |
-| jam_and_spoof | G: B + Iridium + VO (small multirotor) | 6.7 | 15.4 | 0 | JAM@180, AOA@200, OSNMA@200 |
-| jam_and_spoof | C: B + Starlink Doppler | 10.4 | 17.6 | 0 | JAM@180, AOA@200, OSNMA@200 |
-| jam_and_spoof | D: C + visual odometry | 10.2 | 17.2 | 0 | JAM@180, AOA@200, OSNMA@200 |
-| jam_and_spoof | H: B + Iridium + Starlink + VO (full stack) | 5.9 | 11.2 | 0 | JAM@180, AOA@200, OSNMA@200 |
-| wideband_jam_iridium | B: multi-GNSS multi-band + integrity | 165.3 | 370.0 | 0 | JAM@150 |
-| wideband_jam_iridium | E: B + visual odometry | 15.0 | 32.0 | 0 | JAM@150 |
-| wideband_jam_iridium | F: B + Iridium PNT (10 m) | 37.5 | 88.6 | 0 | JAM@150 |
-| wideband_jam_iridium | G: B + Iridium + VO (small multirotor) | 16.5 | 27.0 | 0 | JAM@150 |
-| wideband_jam_iridium | C: B + Starlink Doppler | 15.9 | 24.7 | 0 | JAM@150 |
-| wideband_jam_iridium | H: B + Iridium + Starlink + VO (full stack) | 11.2 | 19.3 | 0 | JAM@150 |
+| 无干扰 | A：仅 GPS L1 + IMU（典型无人机） | 1.6 | 2.7 | 0 | 无 |
+| 无干扰 | B：多系统多频 + 完整性检测 | 0.7 | 1.1 | 0 | 无 |
+| 无干扰 | F：B + Iridium（10 m 档） | 0.7 | 1.1 | 0 | 无 |
+| 无干扰 | C：B + Starlink 多普勒 | 0.7 | 1.1 | 0 | 无 |
+| 无干扰 | H：B + Iridium + Starlink + 视觉（全栈） | 0.7 | 1.1 | 0 | 无 |
+| L1 干扰 | A：仅 GPS L1 + IMU（典型无人机） | 90.9 | 235.1 | 0 | 干扰@150 |
+| L1 干扰 | B：多系统多频 + 完整性检测 | 0.7 | 1.1 | 0 | 干扰@150 |
+| L1 干扰 | F：B + Iridium（10 m 档） | 0.7 | 1.1 | 0 | 干扰@150 |
+| L1 干扰 | C：B + Starlink 多普勒 | 0.7 | 1.1 | 0 | 干扰@150 |
+| 全 GNSS 干扰 | A：仅 GPS L1 + IMU（典型无人机） | 72.6 | 152.8 | 0 | 干扰@150 |
+| 全 GNSS 干扰 | B：多系统多频 + 完整性检测 | 67.7 | 186.7 | 0 | 干扰@150 |
+| 全 GNSS 干扰 | E：B + 视觉里程计 | 24.9 | 41.1 | 0 | 干扰@150 |
+| 全 GNSS 干扰 | F：B + Iridium（10 m 档） | 6.6 | 12.5 | 0 | 干扰@150 |
+| 全 GNSS 干扰 | F30：B + Iridium（30 m 悲观档） | 14.1 | 28.8 | 0 | 干扰@150 |
+| 全 GNSS 干扰 | G：B + Iridium + 视觉（小型多旋翼） | 5.6 | 11.2 | 0 | 干扰@150 |
+| 全 GNSS 干扰 | C：B + Starlink 多普勒 | 8.5 | 15.3 | 0 | 干扰@150 |
+| 全 GNSS 干扰 | C_raw：B + Starlink 多普勒（原始 TLE 星历） | 236.9 | 440.3 | 0 | 干扰@150 |
+| 全 GNSS 干扰 | D：C + 视觉里程计 | 7.2 | 13.2 | 0 | 干扰@150 |
+| 全 GNSS 干扰 | H：B + Iridium + Starlink + 视觉（全栈） | 5.1 | 10.2 | 0 | 干扰@150 |
+| 欺骗 | A：仅 GPS L1 + IMU（典型无人机） | 615.1 | 1107.0 | 4000 | 无 |
+| 欺骗 | B0：多系统多频，无欺骗检测 | 1.2 | 2.6 | 688 | 一致性@233 |
+| 欺骗 | B：多系统多频 + 完整性检测 | 0.7 | 1.3 | 0 | OSNMA@200、到达角@200 |
+| 欺骗 | F：B + Iridium（10 m 档） | 0.7 | 1.3 | 0 | OSNMA@200、到达角@200 |
+| 欺骗 | H：B + Iridium + Starlink + 视觉（全栈） | 0.7 | 1.3 | 0 | OSNMA@200、到达角@200 |
+| 干扰 + 欺骗 | A：仅 GPS L1 + IMU（典型无人机） | 600.3 | 1107.2 | 4000 | 无 |
+| 干扰 + 欺骗 | B0：多系统多频，无欺骗检测 | 600.4 | 1107.1 | 11200 | 干扰@180 |
+| 干扰 + 欺骗 | B：多系统多频 + 完整性检测 | 261.6 | 665.1 | 0 | 干扰@180、到达角@200、OSNMA@200 |
+| 干扰 + 欺骗 | E：B + 视觉里程计 | 32.4 | 65.8 | 0 | 干扰@180、到达角@200、OSNMA@200 |
+| 干扰 + 欺骗 | F：B + Iridium（10 m 档） | 7.1 | 16.6 | 0 | 干扰@180、到达角@200、OSNMA@200 |
+| 干扰 + 欺骗 | G：B + Iridium + 视觉（小型多旋翼） | 6.7 | 15.4 | 0 | 干扰@180、到达角@200、OSNMA@200 |
+| 干扰 + 欺骗 | C：B + Starlink 多普勒 | 10.4 | 17.6 | 0 | 干扰@180、到达角@200、OSNMA@200 |
+| 干扰 + 欺骗 | D：C + 视觉里程计 | 10.2 | 17.2 | 0 | 干扰@180、到达角@200、OSNMA@200 |
+| 干扰 + 欺骗 | H：B + Iridium + Starlink + 视觉（全栈） | 5.9 | 11.2 | 0 | 干扰@180、到达角@200、OSNMA@200 |
+| GNSS + Iridium 干扰 | B：多系统多频 + 完整性检测 | 165.3 | 370.0 | 0 | 干扰@150 |
+| GNSS + Iridium 干扰 | E：B + 视觉里程计 | 15.0 | 32.0 | 0 | 干扰@150 |
+| GNSS + Iridium 干扰 | F：B + Iridium（10 m 档） | 37.5 | 88.6 | 0 | 干扰@150 |
+| GNSS + Iridium 干扰 | G：B + Iridium + 视觉（小型多旋翼） | 16.5 | 27.0 | 0 | 干扰@150 |
+| GNSS + Iridium 干扰 | C：B + Starlink 多普勒 | 15.9 | 24.7 | 0 | 干扰@150 |
+| GNSS + Iridium 干扰 | H：B + Iridium + Starlink + 视觉（全栈） | 11.2 | 19.3 | 0 | 干扰@150 |
 
 **结论（5 个随机种子的中位数，仿真结果，不是实测）**
 
@@ -179,8 +179,12 @@ pip install -r requirements.txt
 python run_sim.py                          # 全部场景，单个种子，约 3 分钟
 python run_sim.py --seeds 7 8 9 10 11      # 5 个种子蒙特卡洛，表中为中位数，约 15 分钟
 python run_sim.py --only spoof jam_and_spoof
+python run_sim.py --plots-only               # 只重画图，不覆盖结果表
+python run_sim.py --rebuild-table            # 用 results/summary.json 重建结果表
 python -m pytest -q tests
 ```
+
+图里用中文标签，需要系统装有中文字体（文泉驿、思源黑体、微软雅黑、苹方任一即可）。
 
 ## 六、下一步
 1. 用 SGP4 加真实 TLE/星历替换 Walker 星座；接入 CelesTrak / Space-Track 数据。
