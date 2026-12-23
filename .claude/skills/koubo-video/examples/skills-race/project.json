@@ -1,0 +1,23 @@
+{
+ "title": "口播成片流水线",
+ "aspect": "9:16",
+ "fps": 30,
+ "theme": "night",
+ "theme_tokens": {},
+ "voice": {
+  "engine": "kokoro",
+  "voice": 3,
+  "speed": 1.0,
+  "gap": 0.25,
+  "para_gap": 0.5,
+  "cmd": ""
+ },
+ "bgm": {
+  "src": "synth",
+  "db": -24
+ },
+ "sfx": true,
+ "ai_label": "AI 配音 · 程序生成画面",
+ "presenter": null,
+ "show_progress": true
+}

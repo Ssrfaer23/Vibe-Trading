@@ -84,4 +84,4 @@ $K qa <项目>          # 画幅、时长、响度、静止、黑屏、成片回
 
 用户按时间点提意见时：看 `lint` 输出找到对应镜头 → 改 `storyboard.json` → `stills --at` 看那一刻 → 再整渲。用户说"以后都这样"的偏好，写进项目的 `project.json` 或他自己的规则文件。
 
-完整例子在 `examples/demo/`。方案取自哪些开源项目、许可证边界，见 [references/sources.md](references/sources.md)。
+完整例子在 `examples/skills-race/`。方案取自哪些开源项目、许可证边界，见 [references/sources.md](references/sources.md)。

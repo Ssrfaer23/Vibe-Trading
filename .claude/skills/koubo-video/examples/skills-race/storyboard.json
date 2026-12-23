@@ -1,0 +1,28 @@
+{
+ "concept": "一条讲“怎么做口播视频”的视频，用它自己的波形、分镜图和流水线当素材。",
+ "scenes": [
+  {"id": "hook", "from": 1, "layout": "number", "job": "规模：16 个技能比同一条片",
+   "props": {"label": "同一条 15 秒短片", "value": 16, "unit": "个技能", "source": "AgentSkillsHub 实测，2026-10-11"}},
+  {"id": "race", "from": 2, "to": 3, "layout": "bars", "job": "最慢的是最快的近 12 倍，不装技能也不慢",
+   "props": {"title": "做完要几分钟", "unit": " 分", "source": "AgentSkillsHub 实测，2026-10-11", "items": [
+     {"label": "最快的技能", "value": 2.0, "at": "两分钟"},
+     {"label": "最慢的技能", "value": 23.5, "at": "二十三分半", "hot": true},
+     {"label": "什么都不装", "value": 4.4, "at": "四分半"}]}},
+  {"id": "ask", "from": 4, "layout": "title", "job": "抛出问题",
+   "props": {"lines": [{"text": "那技能", "at": "那"}, {"text": "**有什么用？**", "at": "到底"}]}},
+  {"id": "survey", "from": 5, "to": 6, "layout": "number", "job": "结论有依据：读过 18 个项目",
+   "props": {"label": "对着看了一遍", "value": 18, "unit": "个开源项目", "at": "十八", "note": {"text": "反复出现的，是**三件事**", "at": "反复"}, "source": "GitHub 仓库，2026-12"}},
+  {"id": "voice-first", "from": 7, "to": 8, "layout": "custom", "job": "亲眼看到字和声音对上",
+   "props": {"module": "wave", "title": {"text": "1  先有声音", "at": "先有声音"}, "sentence": 8}},
+  {"id": "one-hero", "from": 9, "to": 10, "layout": "compare", "job": "一段一个主角 vs 一句一页",
+   "props": {"good": "left", "left": {"title": "2  一个主角", "at": "一段话", "items": [{"text": "说完就让位", "at": "一个主角"}]},
+     "right": {"title": "一句一页", "at": "一句一页", "items": [{"text": "那叫念 PPT", "at": "念"}]}}},
+  {"id": "stills-first", "from": 11, "to": 12, "layout": "media", "job": "看到真实的样图拼版",
+   "props": {"src": "assets/storyboard.jpg", "fit": "frame", "ratio": "1/1", "zoom": 1.12, "origin": "50% 0%", "caption": {"text": "3  先看样图", "at": "先看样图"},
+     "gen": {"from": "本项目第一轮 stills 产出的 build/storyboard.jpg"}}},
+  {"id": "pipeline", "from": 13, "to": 14, "layout": "flow", "job": "七步串成一条线",
+   "props": {"title": "一条流水线", "nodes": [{"text": "稿子", "at": "稿子"}, {"text": "配音", "at": "配音"}, {"text": "对齐", "at": "对齐"}, {"text": "分镜", "at": "分镜"}, {"text": "渲染", "at": "渲染"}, {"text": "质检", "at": "质检"}, {"text": "成片", "at": "成片"}]}},
+  {"id": "close", "from": 15, "layout": "title", "job": "回扣：你正在看的就是产物",
+   "props": {"lines": [{"text": "你在看的这条", "at": "你现在"}, {"text": "**它自己做的**", "at": "自己", "sfx": "ding"}]}}
+ ]
+}

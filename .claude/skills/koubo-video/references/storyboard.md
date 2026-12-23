@@ -71,4 +71,4 @@ KOUBO.scene("wave", (box, props, scene, kit) => {
 - `T` 是主题色（bg fg soft accent second panel rule），`G` 是安全区，`BW × BH` 是版心大小；`fit(文字, 最大字号, 宽度)` 防溢出。
 - `prog(t, 开始, 时长, 缓动)` 返回 0–1；`wave` 是配音每秒 50 个峰值；`sentences[i].chars[k]` 是逐字时间。
 - 文字元素加 `data-t`，版面审计才会检查它。
-- 可以用 canvas 或 SVG。例子：`examples/demo/scenes/wave.js`。
+- 可以用 canvas 或 SVG。例子：`examples/skills-race/scenes/wave.js`。
